@@ -7,7 +7,7 @@ def top_programs(conn, limit=10):
                SUM((julianday(end_time) - julianday(start_time)) * 86400) AS total_seconds,
                SUM(CASE WHEN is_idle = 0 THEN (julianday(end_time) - julianday(start_time)) * 86400 ELSE 0 END) AS active_seconds,
                SUM(CASE WHEN is_idle = 1 THEN (julianday(end_time) - julianday(start_time)) * 86400 ELSE 0 END) AS afk_seconds
-        FROM sessions
+        FROM window_sessions
         GROUP BY process_name
         ORDER BY total_seconds DESC
         LIMIT ?

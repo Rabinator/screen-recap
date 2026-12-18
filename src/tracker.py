@@ -50,7 +50,7 @@ def get_current_state():
 
 if __name__ == "__main__":
     from datetime import datetime
-    from database import get_connection, save_session
+    from database import get_connection, save_window_session
 
     conn = get_connection()
     current = get_current_state()
@@ -63,7 +63,7 @@ if __name__ == "__main__":
             new = get_current_state()
             if new != current:
                 now = datetime.now()
-                save_session(conn, current[0], current[1], start, now, current[2])
+                save_window_session(conn, current[0], current[1], start, now, current[2])
                 if current[2] == 1:
                     afk = "(AFK)"
                 else:
@@ -71,6 +71,6 @@ if __name__ == "__main__":
                 print(f"Gespeichert: {current[0]} ({(now - start).seconds}s) {afk}")
                 current, start = new, now
     except KeyboardInterrupt:
-        save_session(conn, current[0], current[1], start, datetime.now(), current[2])
+        save_window_session(conn, current[0], current[1], start, datetime.now(), current[2])
         conn.close()
         print("Beendet.")

@@ -6,6 +6,8 @@ Ein Windows-Tool, das im Hintergrund mitschreibt, welche Programme und Spiele du
 - Speichert Nutzungssitzungen lokal in SQLite
 - Erkennt Abwesenheit nach 5 Minuten ohne Eingabe
 - Zeigt eine Top-Liste der meistgenutzten Programme
+- Erkennt Abwesenheit (AFK) nach 5 Minuten ohne Eingabe, ohne das Programm zu verlieren
+- Zeigt pro Programm Gesamt-, Aktiv- und AFK-Zeit
 
 ## Installation
 python -m venv .venv
