@@ -9,6 +9,7 @@ Ein Windows-Tool, das im Hintergrund mitschreibt, welche Programme und Spiele du
 - Erkennt Abwesenheit (AFK) nach 5 Minuten ohne Eingabe, ohne das Programm zu verlieren
 - Zeigt pro Programm Gesamt-, Aktiv- und AFK-Zeit
 - Erkennt Programme, die im Hintergrund Ton abspielen (z. B. Spotify, Browser)
+- Misst, wie lange Hintergrund-Programme laufen (z. B. Steam, Discord, Hamachi)
 
 ## Installation
 python -m venv .venv

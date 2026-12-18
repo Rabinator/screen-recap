@@ -50,8 +50,9 @@ def get_current_state():
 
 if __name__ == "__main__":
     from datetime import datetime
-    from database import get_connection, save_window_session, save_audio_session
+    from database import get_connection, save_window_session, save_audio_session, save_background_session
     from audio import get_playing_processes
+    from background import get_background_processes
 
     conn = get_connection()
     current = get_current_state()
@@ -59,12 +60,14 @@ if __name__ == "__main__":
     print("Tracking läuft... (Strg+C zum Beenden)")
 
     audio_start = {}
+    background_start = {}
 
     try:
         while True:
             time.sleep(2)
             now = datetime.now()
             playing = get_playing_processes()
+            background = get_background_processes()
 
             for name in playing - set(audio_start):
                 audio_start[name] = now
@@ -73,6 +76,14 @@ if __name__ == "__main__":
                 save_audio_session(conn, name, audio_start[name], now)
                 print(f"Audio gespeichert: {name}")
                 del audio_start[name]
+
+            for name in background - set(background_start):
+                background_start[name] = now
+
+            for name in set(background_start) - background:
+                save_background_session(conn, name, background_start[name], now)
+                print(f"Background gespeichert: {name}")
+                del background_start[name]
 
             new = get_current_state()
             if new != current:
@@ -87,5 +98,7 @@ if __name__ == "__main__":
         save_window_session(conn, current[0], current[1], start, datetime.now(), current[2])
         for name in audio_start:
             save_audio_session(conn, name, audio_start[name], datetime.now())
+        for name in background_start:
+            save_background_session(conn, name, background_start[name], datetime.now())
         conn.close()
         print("Beendet.")

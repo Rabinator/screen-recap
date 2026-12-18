@@ -25,6 +25,17 @@ def top_audio(conn, limit=10):
     """, (limit,)).fetchall()
 
 
+def top_background(conn, limit=10):
+    return conn.execute("""
+        SELECT process_name,
+                SUM((julianday(end_time) - julianday(start_time)) * 86400) AS total_seconds
+        FROM background_sessions
+        GROUP BY process_name
+        ORDER BY total_seconds DESC
+        LIMIT ?
+    """, (limit,)).fetchall()
+
+
 def format_duration(seconds):
     hours, rest = divmod(int(seconds), 3600)
     minutes, secs = divmod(rest, 60)
@@ -40,4 +51,9 @@ if __name__ == "__main__":
     print("\nHintergrund-Audio:\n")
     for i, (name, total_seconds) in enumerate(top_audio(conn), start=1):
         print(f"{i:>2}. {name:<30} gesamt: {format_duration(total_seconds)}")
+    
+    print("\nHintergrund-Programme:\n")
+    for i, (name, total_seconds) in enumerate(top_background(conn), start=1):
+        print(f"{i:>2}. {name:<30} gesamt: {format_duration(total_seconds)}")
+    
     conn.close()
