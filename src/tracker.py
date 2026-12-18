@@ -50,19 +50,32 @@ def get_current_state():
 
 if __name__ == "__main__":
     from datetime import datetime
-    from database import get_connection, save_window_session
+    from database import get_connection, save_window_session, save_audio_session
+    from audio import get_playing_processes
 
     conn = get_connection()
     current = get_current_state()
     start = datetime.now()
     print("Tracking läuft... (Strg+C zum Beenden)")
 
+    audio_start = {}
+
     try:
         while True:
             time.sleep(2)
+            now = datetime.now()
+            playing = get_playing_processes()
+
+            for name in playing - set(audio_start):
+                audio_start[name] = now
+
+            for name in set(audio_start) - playing:
+                save_audio_session(conn, name, audio_start[name], now)
+                print(f"Audio gespeichert: {name}")
+                del audio_start[name]
+
             new = get_current_state()
             if new != current:
-                now = datetime.now()
                 save_window_session(conn, current[0], current[1], start, now, current[2])
                 if current[2] == 1:
                     afk = "(AFK)"
@@ -72,5 +85,7 @@ if __name__ == "__main__":
                 current, start = new, now
     except KeyboardInterrupt:
         save_window_session(conn, current[0], current[1], start, datetime.now(), current[2])
+        for name in audio_start:
+            save_audio_session(conn, name, audio_start[name], datetime.now())
         conn.close()
         print("Beendet.")
