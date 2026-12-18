@@ -16,6 +16,24 @@ def get_active_window():
 
 
 if __name__ == "__main__":
-    while True:
-        print(get_active_window())
-        time.sleep(2)
+    from datetime import datetime
+    from database import get_connection, save_session
+
+    conn = get_connection()
+    current = get_active_window()
+    start = datetime.now()
+    print("Tracking läuft... (Strg+C zum Beenden)")
+
+    try:
+        while True:
+            time.sleep(2)
+            new = get_active_window()
+            if new != current:
+                now = datetime.now()
+                save_session(conn, current[0], current[1], start, now)
+                print(f"Gespeichert: {current[0]} ({(now - start).seconds}s)")
+                current, start = new, now
+    except KeyboardInterrupt:
+        save_session(conn, current[0], current[1], start, datetime.now())
+        conn.close()
+        print("Beendet.")
