@@ -40,9 +40,12 @@ def get_idle_seconds():
 
 
 def get_current_state():
+    process_name, title = get_active_window()
     if get_idle_seconds() >= IDLE_THRESHOLD:
-        return ("IDLE", "")
-    return get_active_window()
+        is_idle = 1
+    else:
+        is_idle = 0
+    return (process_name, title, is_idle)
 
 
 if __name__ == "__main__":
@@ -60,10 +63,14 @@ if __name__ == "__main__":
             new = get_current_state()
             if new != current:
                 now = datetime.now()
-                save_session(conn, current[0], current[1], start, now)
-                print(f"Gespeichert: {current[0]} ({(now - start).seconds}s)")
+                save_session(conn, current[0], current[1], start, now, current[2])
+                if current[2] == 1:
+                    afk = "(AFK)"
+                else:
+                    afk = ""
+                print(f"Gespeichert: {current[0]} ({(now - start).seconds}s) {afk}")
                 current, start = new, now
     except KeyboardInterrupt:
-        save_session(conn, current[0], current[1], start, datetime.now())
+        save_session(conn, current[0], current[1], start, datetime.now(), current[2])
         conn.close()
         print("Beendet.")

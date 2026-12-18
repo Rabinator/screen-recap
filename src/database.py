@@ -13,15 +13,16 @@ def get_connection():
             process_name TEXT NOT NULL,
             window_title TEXT,
             start_time TEXT NOT NULL,
-            end_time TEXT NOT NULL
+            end_time TEXT NOT NULL,
+            is_idle INTEGER NOT NULL DEFAULT 0
         )
     """)
     return conn
 
 
-def save_session(conn, process_name, window_title, start_time, end_time):
+def save_session(conn, process_name, window_title, start_time, end_time, is_idle):
     conn.execute(
-        "INSERT INTO sessions (process_name, window_title, start_time, end_time) VALUES (?, ?, ?, ?)",
-        (process_name, window_title, start_time.isoformat(), end_time.isoformat()),
+        "INSERT INTO sessions (process_name, window_title, start_time, end_time, is_idle) VALUES (?, ?, ?, ?, ?)",
+        (process_name, window_title, start_time.isoformat(), end_time.isoformat(), is_idle),
     )
     conn.commit()
