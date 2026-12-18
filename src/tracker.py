@@ -8,14 +8,29 @@ import win32process
 IDLE_THRESHOLD = 300  # Sekunden ohne Eingabe = abwesend
 
 
+def get_process_name(pid):
+    try:
+        return psutil.Process(pid).name()
+    except (psutil.NoSuchProcess, psutil.AccessDenied, ValueError):
+        return "unknown"
+
+
 def get_active_window():
     hwnd = win32gui.GetForegroundWindow()
     title = win32gui.GetWindowText(hwnd)
     _, pid = win32process.GetWindowThreadProcessId(hwnd)
-    try:
-        process_name = psutil.Process(pid).name()
-    except (psutil.NoSuchProcess, psutil.AccessDenied, ValueError):
-        process_name = "unknown"
+    process_name = get_process_name(pid)
+
+    # Store-Apps: echtes Programm im Unterfenster suchen
+    if process_name == "ApplicationFrameHost.exe":
+        children = []
+        win32gui.EnumChildWindows(hwnd, lambda child, _: children.append(child), None)
+        for child in children:
+            _, child_pid = win32process.GetWindowThreadProcessId(child)
+            if child_pid != pid:
+                process_name = get_process_name(child_pid)
+                break
+
     return process_name, title
 
 
